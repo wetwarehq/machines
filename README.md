@@ -4,6 +4,7 @@
 
 Every directory in [`machines/`](machines) holds a self-contained formalization of one machine:
 - **`FORMALIZATION.md`** — canonical mathematical definition ($M = \langle \dots \rangle$), formalization tier, faithfulness boundary, and citations.
+- **`MANIFEST.md`** — human-interpretable explanation structured around fundamentals (`[0.25] First Principles`, `[0.25] Brute Fact`, `[0.50] Abstraction`, plus a Feynman self-test).
 - **`machine.py`** — zero-dependency, strictly typed **Python 3** formalization implementing [`common/protocol.py`](common/protocol.py) and an executable `selftest()` over canonical mathematical witnesses.
 
 See [`SPEC.md`](SPEC.md) for the repository contract and the full rationale for `%spec.common_language.choice` (why **Python 3 stdlib + paired Markdown** rather than Markdown alone or Lean 4).

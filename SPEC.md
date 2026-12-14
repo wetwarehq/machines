@@ -6,7 +6,7 @@ This document defines the repository contract for `wetwarehq/machines` and expla
 
 ## 1. Repository Contract (1 Machine per Folder)
 
-Every machine lives in its own directory `machines/<slug>/` and MUST contain two paired artifacts:
+Every machine lives in its own directory `machines/<slug>/` and MUST contain three paired artifacts:
 
 1. **`FORMALIZATION.md`** — Human-readable mathematical specification:
    - Canonical tuple / structural definition ($M = \langle \dots \rangle$)
@@ -14,7 +14,12 @@ Every machine lives in its own directory `machines/<slug>/` and MUST contain two
    - Computability / complexity class or physical law
    - `## Formal Definition`, `## Faithfulness Boundary`, and `## Executable Witness`
    - Primary citations
-2. **`machine.py`** — Executable / type-annotated formalization in **Python 3.10+ (standard library only)** exporting:
+2. **`MANIFEST.md`** — Human-interpretable fundamentals explanation:
+   - `## First Principles (25%)` — irreducible physical/logical derivation (phenomenon first)
+   - `## Brute Fact (25%)` — primitives, concrete executable witness numbers, and hard boundary
+   - `## Abstraction (50%)` — generalizing mental model, equivalence class, counterexample, and predictions
+   - `## Feynman Check` — jargon-free self-test
+3. **`machine.py`** — Executable / type-annotated formalization in **Python 3.10+ (standard library only)** exporting:
    - `SPEC: MachineSpec` — validated metadata record matching `common/protocol.py`
    - Immutable state/configuration structures (`@dataclass(frozen=True)`) and transition/evaluation operators
    - Explicit `NonExecutableBoundaryError` guards wherever a theoretical model crosses an uncomputability or physical idealization boundary

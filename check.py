@@ -29,6 +29,13 @@ REQUIRED_HEADINGS = (
     "## Executable Witness",
 )
 
+REQUIRED_MANIFEST_HEADINGS = (
+    "## First Principles (25%)",
+    "## Brute Fact (25%)",
+    "## Abstraction (50%)",
+    "## Feynman Check",
+)
+
 
 def discover_machine_dirs(only_slug: str | None = None) -> list[Path]:
     if not MACHINES_DIR.is_dir():
@@ -56,18 +63,30 @@ def load_machine_module(machine_dir: Path):
 
 
 def verify_markdown(machine_dir: Path, spec: MachineSpec) -> list[str]:
+    errors: list[str] = []
     md_path = machine_dir / "FORMALIZATION.md"
     if not md_path.is_file():
-        return [f"missing {md_path.name}"]
-    text = md_path.read_text(encoding="utf-8")
-    errors: list[str] = []
-    if len(text.strip()) < 120:
-        errors.append("FORMALIZATION.md is unexpectedly short")
-    for heading in REQUIRED_HEADINGS:
-        if heading not in text:
-            errors.append(f"FORMALIZATION.md missing required section {heading!r}")
-    if spec.tier.value not in text:
-        errors.append(f"FORMALIZATION.md does not mention tier {spec.tier.value!r}")
+        errors.append(f"missing {md_path.name}")
+    else:
+        text = md_path.read_text(encoding="utf-8")
+        if len(text.strip()) < 120:
+            errors.append("FORMALIZATION.md is unexpectedly short")
+        for heading in REQUIRED_HEADINGS:
+            if heading not in text:
+                errors.append(f"FORMALIZATION.md missing required section {heading!r}")
+        if spec.tier.value not in text:
+            errors.append(f"FORMALIZATION.md does not mention tier {spec.tier.value!r}")
+
+    manifest_path = machine_dir / "MANIFEST.md"
+    if not manifest_path.is_file():
+        errors.append(f"missing {manifest_path.name}")
+    else:
+        mtext = manifest_path.read_text(encoding="utf-8")
+        if len(mtext.strip()) < 300:
+            errors.append("MANIFEST.md is unexpectedly short")
+        for heading in REQUIRED_MANIFEST_HEADINGS:
+            if heading not in mtext:
+                errors.append(f"MANIFEST.md missing required section {heading!r}")
     return errors
 
 
