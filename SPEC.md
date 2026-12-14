@@ -9,7 +9,7 @@ This document defines the repository contract for `wetwarehq/machines` and expla
 Every machine lives in its own directory `machines/<slug>/` and MUST contain three paired artifacts:
 
 1. **`FORMALIZATION.md`** — Human-readable mathematical specification:
-   - Canonical tuple / structural definition ($M = \langle \dots \rangle$)
+   - Canonical tuple / structural definition ($`M = \langle \dots \rangle`$)
    - Formalization tier (`executable`, `bounded`, or `spec-only`)
    - Computability / complexity class or physical law
    - `## Formal Definition`, `## Faithfulness Boundary`, and `## Executable Witness`
@@ -48,8 +48,8 @@ Across the candidate executable/formal languages — **Markdown**, **Lean 4**, *
 - **Exact mathematical primitives built in (zero dependencies):**
   - Arbitrary-precision integers (`int`) for Minsky counters, Gödel encodings, and combinator Church numerals.
   - Arbitrary-precision rationals (`fractions.Fraction`) for exact Blum–Shub–Smale field arithmetic and dimensional-analysis nullspaces.
-  - Arbitrary-precision decimals (`decimal.Decimal`) for 50-digit Analytical Engine columns and Ferguson–Bailey PSLQ integer-relation recovery (BBP formula for $\pi$).
-  - Native `complex` numbers for Quantum Turing Machines, $\text{PostBQP}$, and CTC fixed-point density matrices.
+  - Arbitrary-precision decimals (`decimal.Decimal`) for 50-digit Analytical Engine columns and Ferguson–Bailey PSLQ integer-relation recovery (BBP formula for $`\pi`$).
+  - Native `complex` numbers for Quantum Turing Machines, $`\text{PostBQP}`$, and CTC fixed-point density matrices.
   - Built-in `ast`, `dataclasses`, `typing`, and `enum` for Gödel Machine proof-checked AST rewrites and evolutionary program search.
 - **Readable as executable pseudocode:** A transition function, combinator reducer, or Dalmatian conjecture filter in typed Python stays close to the mathematical notation in `FORMALIZATION.md`, making audits straightforward for mathematicians and engineers alike.
 - **Consistent with the `wetwarehq` ecosystem:** Matches sibling formalization repositories (`wetwarehq/problems`, `wetwarehq/shards`), which verify every record via zero-dependency `python3 check.py --selftest`.
@@ -57,7 +57,7 @@ Across the candidate executable/formal languages — **Markdown**, **Lean 4**, *
 
 ### Why Not Lean 4 as the Primary Language (Yet)?
 
-Lean 4 (+ Mathlib) is the gold standard for *mechanized mathematical proofs* — especially for Tier 3 models like Infinite-Time Turing Machines over transfinite ordinals or BSS machines over uncomputable $\mathbb{R}$. We did not make Lean 4 the mandatory baseline here because:
+Lean 4 (+ Mathlib) is the gold standard for *mechanized mathematical proofs* — especially for Tier 3 models like Infinite-Time Turing Machines over transfinite ordinals or BSS machines over uncomputable $`\mathbb{R}`$. We did not make Lean 4 the mandatory baseline here because:
 1. Mathlib introduces multi-gigabyte toolchain dependencies and slow build cycles that block lightweight verification.
 2. Discovery engines (Ramanujan Machine MITM, PSLQ, Boltzmann Gibbs sampling, AI Feynman, FunSearch) are inherently numerical/algorithmic and map poorly to proof-kernel evaluation.
 

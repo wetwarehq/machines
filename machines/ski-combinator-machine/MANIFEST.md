@@ -21,20 +21,20 @@ Surprise: you don't even need `I`, because `S K K x -> (K x) (K x) -> x`! Two ru
   - `I x -> x`
 - **Concrete run (`machine.py`):**
   - **Basis completeness:** normalizes `S K K x` step-by-step directly to `x`, proving `I` is redundant.
-  - **Bracket abstraction + Church arithmetic:** compiles pure $\lambda$-definitions of addition ($\lambda m.\lambda n.\lambda f.\lambda x.\,m\,f\,(n\,f\,x)$) and multiplication ($\lambda m.\lambda n.\lambda f.\,m\,(n\,f)$) into **variable-free SKI trees**, reducing `ADD 2 3 -> 5` and `MUL 3 4 -> 12` with zero numbers, zero registers, and zero variables!
+  - **Bracket abstraction + Church arithmetic:** compiles pure $`\lambda`$-definitions of addition ($`\lambda m.\lambda n.\lambda f.\lambda x.\,m\,f\,(n\,f\,x)`$) and multiplication ($`\lambda m.\lambda n.\lambda f.\,m\,(n\,f)`$) into **variable-free SKI trees**, reducing `ADD 2 3 -> 5` and `MUL 3 4 -> 12` with zero numbers, zero registers, and zero variables!
 - **Hard boundary:** Normal-order reduction is guaranteed by the Church–Rosser / Standardization theorem to reach a normal form *if one exists*, but deciding whether an arbitrary SKI term ever stops reducing is **undecidable** (e.g., `(S I I) (S I I)` reduces to itself forever) — so `machine.py` enforces a finite `max_steps` guard.
 
 ## Abstraction (50%)
 
 **Core lens — Computation as Stateless Tree Plumbing (Algebra of Routing):** Throw away the entire "machine with clock, tape, and mutable state" picture. In SKI, **program and data are the exact same binary tree**, and computation is simply **local graph/tree rewriting**:
 
-- **The Bracket Abstraction Compiler (`[x] e`):** Any variable-binding $\lambda x.\,e$ mechanically compiles down to `{S, K, I}` by three rules:
+- **The Bracket Abstraction Compiler (`[x] e`):** Any variable-binding $`\lambda x.\,e`$ mechanically compiles down to `{S, K, I}` by three rules:
   - `[x] x = I` (wire the input here);
-  - `[x] c = K c` (drop the input if $x$ never appears in $c$);
+  - `[x] c = K c` (drop the input if $`x`$ never appears in $`c`$);
   - `[x] (e1 e2) = S ([x] e1) ([x] e2)` (split the input and feed both branches).
-  That three-line compiler proves `{S, K}` is exactly equivalent to the untyped $\lambda$-calculus — and therefore to every Turing machine!
+  That three-line compiler proves `{S, K}` is exactly equivalent to the untyped $`\lambda`$-calculus — and therefore to every Turing machine!
 - **Why reduction order matters (Normal Order vs. Eager Evaluation):** Consider `K a ((S I I) (S I I))`. An eager ("call-by-value") evaluator tries to evaluate the second argument first and loops forever. **Normal-order** (outermost-leftmost) applies `K` immediately, throws away the infinite loop, and returns `a` in 1 step! That exact principle is why lazy functional languages (like Haskell) and Turner's SASL/Miranda SKI graph-reduction machines exist.
-- **Logical duality (Curry–Howard):** Under type assignment, `K` has type $A \to (B \to A)$ and `S` has type $(A \to B \to C) \to (A \to B) \to (A \to C)$ — the **exact two axioms of Hilbert-style intuitionistic propositional logic**! Every SKI program *is* a proof in minimal logic.
+- **Logical duality (Curry–Howard):** Under type assignment, `K` has type $`A \to (B \to A)`$ and `S` has type $`(A \to B \to C) \to (A \to B) \to (A \to C)`$ — the **exact two axioms of Hilbert-style intuitionistic propositional logic**! Every SKI program *is* a proof in minimal logic.
 - **Counterexample (what is *not* SKI):** A finite-state automaton or Boolean circuit has fixed topology and cannot clone sub-programs on the fly. Without `S` (which duplicates `z` into `(x z) (y z)`), a pure `{K, I}` system can only shrink trees and always terminates — never Turing-complete!
 - **What you can predict:** Any rewrite system capable of **duplicating** an arbitrary sub-term (`S`), **discarding** an arbitrary sub-term (`K`), and **applying** one sub-term to another is already Turing-complete and can encode recursion via the Y-combinator without a single `while` loop.
 

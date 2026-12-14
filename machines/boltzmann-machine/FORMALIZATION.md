@@ -11,27 +11,33 @@
 
 A Boltzmann Machine is a stochastic undirected binary network:
 
-$$M = \langle V, H, W, b, T \rangle$$
+```math
+M = \langle V, H, W, b, T \rangle
+```
 
-over binary state vectors $s = (v, h) \in \{0, 1\}^{|V| + |H|}$, symmetric zero-diagonal weight matrix $W = W^\top$ ($W_{ii} = 0$), bias vector $b \in \mathbb{R}^n$, and temperature $T > 0$. Each state has energy:
+over binary state vectors $`s = (v, h) \in \{0, 1\}^{|V| + |H|}`$, symmetric zero-diagonal weight matrix $`W = W^\top`$ ($`W_{ii} = 0`$), bias vector $`b \in \mathbb{R}^n`$, and temperature $`T \gt 0`$. Each state has energy:
 
-$$E(s) = -\frac{1}{2} s^\top W s - b^\top s$$
+```math
+E(s) = -\frac{1}{2} s^\top W s - b^\top s
+```
 
 and equilibrium Boltzmann probability:
 
-$$P(s) = \frac{1}{Z} \exp\!\left(-\frac{E(s)}{T}\right), \qquad Z = \sum_{s' \in \{0,1\}^n} \exp\!\left(-\frac{E(s')}{T}\right)$$
+```math
+P(s) = \frac{1}{Z} \exp\!\left(-\frac{E(s)}{T}\right), \qquad Z = \sum_{s' \in \{0,1\}^n} \exp\!\left(-\frac{E(s')}{T}\right)
+```
 
-Asynchronous Glauber/Gibbs updates flip unit $i$ according to $P(s_i = 1 \mid s_{-i}) = \sigma\!\left(\frac{1}{T}\left(b_i + \sum_j W_{ij} s_j\right)\right)$, which satisfies detailed balance and converges to $P(s)$.
+Asynchronous Glauber/Gibbs updates flip unit $`i`$ according to $`P(s_i = 1 \mid s_{-i}) = \sigma\!\left(\frac{1}{T}\left(b_i + \sum_j W_{ij} s_j\right)\right)`$, which satisfies detailed balance and converges to $`P(s)`$.
 
 ## Faithfulness Boundary
 
-Exact partition function $Z$ and marginal probabilities are computable for small $n$ ($O(2^n)$); for larger networks, faithful equilibrium sampling proceeds via Markov chain Monte Carlo (Gibbs sampling).
+Exact partition function $`Z`$ and marginal probabilities are computable for small $`n`$ ($`O(2^n)`$); for larger networks, faithful equilibrium sampling proceeds via Markov chain Monte Carlo (Gibbs sampling).
 
 ## Executable Witness
 
 `machine.py` verifies:
-1. **Exact Boltzmann distribution** normalization ($\sum_s P(s) = 1$) and symmetry of $W$.
-2. **Detailed-balance Gibbs convergence:** empirical frequencies from 25,000 Gibbs sweeps on a 4-unit Ising Boltzmann machine match the exact analytical Boltzmann distribution within $L_1$ error $< 0.04$.
+1. **Exact Boltzmann distribution** normalization ($`\sum_s P(s) = 1`$) and symmetry of $`W`$.
+2. **Detailed-balance Gibbs convergence:** empirical frequencies from 25,000 Gibbs sweeps on a 4-unit Ising Boltzmann machine match the exact analytical Boltzmann distribution within $`L_1`$ error $`\lt 0.04`$.
 3. **Restricted Boltzmann Machine (RBM) learning:** contrastive-divergence (`CD-1`) updates lower the energy of a 2-bit XOR/parity dataset relative to invalid states.
 
 ## References

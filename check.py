@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -62,6 +63,37 @@ def load_machine_module(machine_dir: Path):
     return module
 
 
+def verify_gfm_math_rendering(md_path: Path) -> list[str]:
+    """Static guard for GitHub GFM math & inline-symbol rendering."""
+    text = md_path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    in_fence = False
+    for lineno, line in enumerate(text.splitlines(), 1):
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if "$$" in line:
+            errors.append(f"{md_path.name}:{lineno}: use fenced ```math instead of $$")
+        if re.search(r"`\|[01]>`", line):
+            errors.append(f"{md_path.name}:{lineno}: ASCII ket in backticks; use $`|0\\rangle`$")
+        is_table = stripped.startswith("|") and stripped.endswith("|")
+        for m in re.finditer(r"\$`([^`\n]+?)`\$", line):
+            body = m.group(1)
+            if "<" in body or ">" in body:
+                errors.append(f"{md_path.name}:{lineno}: use \\lt/\\gt instead of </> in math")
+            if is_table and re.search(r"(?<!\\)\|", body):
+                errors.append(f"{md_path.name}:{lineno}: raw '|' inside table math; use \\vert or \\mid")
+        # Strip $`...`$ and `...` then ensure no raw $ remains
+        cleaned = re.sub(r"\$`[^`\n]+?`\$", "", line)
+        cleaned = re.sub(r"`[^`\n]+?`", "", cleaned)
+        if re.search(r"(?<!\\)\$", cleaned):
+            errors.append(f"{md_path.name}:{lineno}: unprotected '$' outside $`...`$")
+    return errors
+
+
 def verify_markdown(machine_dir: Path, spec: MachineSpec) -> list[str]:
     errors: list[str] = []
     md_path = machine_dir / "FORMALIZATION.md"
@@ -76,6 +108,7 @@ def verify_markdown(machine_dir: Path, spec: MachineSpec) -> list[str]:
                 errors.append(f"FORMALIZATION.md missing required section {heading!r}")
         if spec.tier.value not in text:
             errors.append(f"FORMALIZATION.md does not mention tier {spec.tier.value!r}")
+        errors.extend(verify_gfm_math_rendering(md_path))
 
     manifest_path = machine_dir / "MANIFEST.md"
     if not manifest_path.is_file():
@@ -87,6 +120,7 @@ def verify_markdown(machine_dir: Path, spec: MachineSpec) -> list[str]:
         for heading in REQUIRED_MANIFEST_HEADINGS:
             if heading not in mtext:
                 errors.append(f"MANIFEST.md missing required section {heading!r}")
+        errors.extend(verify_gfm_math_rendering(manifest_path))
     return errors
 
 
@@ -160,6 +194,13 @@ def main(argv: list[str] | None = None) -> int:
     dirs = discover_machine_dirs(args.machine)
     failures = 0
     total_checks = 0
+    if args.machine is None:
+        for root_md in (ROOT / "README.md", ROOT / "SPEC.md"):
+            if root_md.is_file():
+                doc_errs = verify_gfm_math_rendering(root_md)
+                if doc_errs:
+                    print(f"FAIL {root_md.name}: " + "; ".join(doc_errs))
+                    failures += 1
     for d in dirs:
         ok, line = check_machine(d, run_selftest=run_selftest)
         print(line)
