@@ -13,11 +13,11 @@ See [`SPEC.md`](SPEC.md) for the repository contract and the full rationale for 
 
 ```sh
 python3 check.py --selftest          # Python 3.10+, standard library only
-python3 check.py --list              # List all 23 machines and tiers
+python3 check.py --list              # List all 24 machines and tiers
 python3 check.py --machine pslq-machine
 ```
 
-## Catalogue (23 Machines)
+## Catalogue (24 Machines)
 
 ### Tier 1 — `executable` (Exact Semantics in Code, Up to Finite RAM/Time)
 
@@ -48,6 +48,7 @@ python3 check.py --machine pslq-machine
 | [`machines/oracle-machine`](machines/oracle-machine) | Oracle Machine | 1939 | hypercomputation-logic | Relativized computable oracles run; Halting oracle $`0'`$ raises `NonExecutableBoundaryError` |
 | [`machines/blum-shub-smale-machine`](machines/blum-shub-smale-machine) | Blum–Shub–Smale (BSS) Machine | 1989 | hypercomputation-logic | Exact over $`\mathbb{Q}`$ ($`\sqrt{2}`$, Mandelbrot); uncomputable $`\mathbb{R}`$ zero-test raises `NonExecutableBoundaryError` |
 | [`machines/godel-machine`](machines/godel-machine) | Gödel Machine | 2003 | hypercomputation-logic | Sound proof kernel rejects forged rewrite & commits provably optimal $`U: 11/4 \to 9/2`$ |
+| [`machines/ledger-machine`](machines/ledger-machine) | Ledger Machine (Chain-Agnostic Blockchain) | 2008 | foundational | Toy 11-bit group, order given not agreed; coins, accounts & hidden amounts share one step; dropping any of its 3 laws admits an attack |
 
 ### Tier 3 — `spec-only` (Formal Mathematical Definitions — Hypercomputational / Physical Idealizations)
 
