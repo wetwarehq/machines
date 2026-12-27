@@ -35,7 +35,7 @@ A chain family is a choice of $`(\mathsf{tag}, \mathsf{F}, \mathsf{C}, \delta)`$
 | Accounts (Ethereum style) | (account, nonce) | nonce is the next unused one | $`0 \le \text{sent} \le \text{balance}`$ |
 | Hidden coins (Confidential Transactions style) | coin id | id not in $`N`$ | $`\prod C_{\text{in}} = \prod C_{\text{out}}`$ and a range proof per output |
 
-Hidden amounts are Pedersen commitments $`C = g^v h^r`$ in a group of prime order $`q`$. They multiply as their values add, so balance can be checked without opening them. Values wrap modulo $`q`$, so each output also proves $`0 \le v \lt 2^4`$ with one OR-proof per bit.
+Hidden amounts are Pedersen commitments $`C = g^v h^r`$ in a group of prime order $`q`$. They multiply as their values add, so balance can be checked without opening them. Values wrap modulo $`q`$, so each output also proves $`0 \le v \lt 2^4`$ with one OR-proof per bit, and the number of inputs and outputs is capped so that no total can reach $`q`$.
 
 ## Faithfulness Boundary
 
