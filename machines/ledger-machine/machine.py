@@ -231,8 +231,11 @@ def public_conserved(state: State, tx: Tx) -> bool:
 
 def hidden_conserved(state: State, tx: Tx) -> bool:
     amounts = [amount for _, amount in tx.outputs]
+    # Totals of Q or more would wrap, and equal products would no longer mean equal sums.
+    most = (Q - 1) // (2**VALUE_BITS - 1)
     return (
-        prod(input_amounts(state, tx)) % P == prod(amounts) % P
+        max(len(tx.inputs), len(amounts)) <= most
+        and prod(input_amounts(state, tx)) % P == prod(amounts) % P
         and len(tx.range_proofs) == len(amounts)
         and all(check_range(amount, proof) for amount, proof in zip(amounts, tx.range_proofs))
     )
@@ -415,6 +418,12 @@ def selftest() -> SelftestReport:
     twins = State((Entry("alice", PK_A, 5), Entry("bob", PK_B, 0), Entry("bob-2", PK_B, 0)))
     to_twins = signed(Tx(("alice",), ((PK_B, 2),)), ALICE)
     check(rejected_by(ACCOUNTS, twins, to_twins) == CONSERVATION, "one payment cannot credit two accounts")
+
+    # 68 * 15 + 4 = 5 + Q, so this product balances although 1019 units appear from nowhere.
+    hidden = scenarios()[2][1]
+    wrap = signed(hidden_tx("a", 77, (*(((PK_A, 15),) * 68), (PK_A, 4))), ALICE)
+    check(hidden.entries[0].amount == prod(c for _, c in wrap.outputs) % P, "wrapped mint balances")
+    check(rejected_by(HIDDEN, hidden, wrap) == CONSERVATION, "wrapped total is rejected")
 
     # Order: two valid payments of one coin conflict, so replicas must share one log.
     start, to_bob = scenarios()[0][1:3]
