@@ -252,11 +252,11 @@ def account_fresh(state: State, tx: Tx) -> bool:
 
 def account_conserved(state: State, tx: Tx) -> bool:
     amounts = [amount for _, amount in tx.outputs]
-    known = {entry.owner for entry in state.entries}
+    owners = [entry.owner for entry in state.entries]
     return (
         min(amounts, default=0) >= 0
         and sum(amounts) <= sum(input_amounts(state, tx))
-        and all(owner in known for owner, _ in tx.outputs)
+        and all(owners.count(owner) == 1 for owner, _ in tx.outputs)
     )
 
 
@@ -411,6 +411,10 @@ def selftest() -> SelftestReport:
     check(all(any(commit(v, b) == commit(5, 77) for b in range(Q)) for v in range(16)), "commitment hides value")
 
     check(reachable_accounts(4) == {(a, 4 - a) for a in range(5)}, "supply is invariant and never negative")
+
+    twins = State((Entry("alice", PK_A, 5), Entry("bob", PK_B, 0), Entry("bob-2", PK_B, 0)))
+    to_twins = signed(Tx(("alice",), ((PK_B, 2),)), ALICE)
+    check(rejected_by(ACCOUNTS, twins, to_twins) == CONSERVATION, "one payment cannot credit two accounts")
 
     # Order: two valid payments of one coin conflict, so replicas must share one log.
     start, to_bob = scenarios()[0][1:3]
