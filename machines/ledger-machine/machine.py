@@ -249,7 +249,7 @@ def account_tags(tx: Tx) -> tuple[str, ...]:
 
 
 def account_fresh(state: State, tx: Tx) -> bool:
-    used = sum(tag.startswith(f"{tx.inputs[0]}#") for tag in state.spent)
+    used = sum(tag.rpartition("#")[0] == tx.inputs[0] for tag in state.spent)
     return len(tx.inputs) == 1 and tx.nonce == used
 
 
@@ -424,6 +424,10 @@ def selftest() -> SelftestReport:
     wrap = signed(hidden_tx("a", 77, (*(((PK_A, 15),) * 68), (PK_A, 4))), ALICE)
     check(hidden.entries[0].amount == prod(c for _, c in wrap.outputs) % P, "wrapped mint balances")
     check(rejected_by(HIDDEN, hidden, wrap) == CONSERVATION, "wrapped total is rejected")
+
+    nested = State((Entry("a", PK_A, 5), Entry("a#1", PK_B, 5)))
+    nested = step(ACCOUNTS, nested, signed(Tx(("a#1",), ((PK_A, 1),)), BOB))
+    check(rejected_by(ACCOUNTS, nested, signed(Tx(("a",), ((PK_B, 1),)), ALICE)) is None, "nonces are per account")
 
     # Order: two valid payments of one coin conflict, so replicas must share one log.
     start, to_bob = scenarios()[0][1:3]
